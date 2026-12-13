@@ -29,7 +29,6 @@ private fun personaFormulario() = UsuarioEntity(
 
 private fun completarFormulario(vm: EventoFormViewModel) {
     vm.onCategoria(Categoria.INCENDIO)
-    vm.onPrioridad(Prioridad.ALTA)
     vm.onUbicacionRef("Sector Centro")
     vm.onDescripcion("Se detecta un incendio en el sector")
 }
@@ -49,10 +48,25 @@ class EventoFormViewModelTest : StringSpec({
     "Seleccionar categoria y prioridad guarda los datos" {
         val vm = EventoFormViewModel(mockk())
         vm.onCategoria(Categoria.INCENDIO)
-        vm.onPrioridad(Prioridad.ALTA)
-
+    
         vm.estado.value.categoria shouldBe Categoria.INCENDIO
         vm.estado.value.prioridad shouldBe Prioridad.ALTA
+    }
+
+    "La prioridad se asigna automaticamente segun la categoria" {
+        val vm = EventoFormViewModel(mockk())
+        vm.onCategoria(Categoria.INCENDIO)
+        vm.estado.value.prioridad shouldBe Prioridad.ALTA
+        vm.onCategoria(Categoria.SOSPECHOSO)
+        vm.estado.value.prioridad shouldBe Prioridad.MEDIA
+        vm.onCategoria(Categoria.OTRO)
+        vm.estado.value.prioridad shouldBe Prioridad.BAJA
+        vm.onCategoria(Categoria.ROBO)
+        vm.estado.value.prioridad shouldBe Prioridad.ALTA
+        vm.onCategoria(Categoria.ACCIDENTE)
+        vm.estado.value.prioridad shouldBe Prioridad.ALTA
+        vm.onCategoria(Categoria.VANDALISMO)
+        vm.estado.value.prioridad shouldBe Prioridad.MEDIA
     }
 
     "Ubicacion y descripcion cortas muestran errores" {

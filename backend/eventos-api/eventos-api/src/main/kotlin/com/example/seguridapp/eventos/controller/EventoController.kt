@@ -25,10 +25,6 @@ class EventoController(
         "ACCIDENTE", "VANDALISMO", "OTRO"
     )
 
-    private val prioridades = setOf(
-        "BAJA", "MEDIA", "ALTA", "INDETERMINADO"
-    )
-
     @GetMapping
     fun listar(): List<Evento> {
         return repository.findAll()
@@ -51,7 +47,6 @@ class EventoController(
     ): ResponseEntity<Evento> {
 
         if (datos.categoria !in categorias ||
-            datos.prioridad !in prioridades ||
             datos.ubicacionRef.isBlank() ||
             datos.descripcion.isBlank() ||
             datos.creadoPor <= 0
@@ -64,7 +59,7 @@ class EventoController(
 
         val evento = Evento(
             categoria = datos.categoria,
-            prioridad = datos.prioridad,
+            prioridad = prioridadPredeterminada(datos.categoria),
             ubicacionRef = datos.ubicacionRef.trim(),
             descripcion = datos.descripcion.trim(),
             creadoPor = datos.creadoPor,
@@ -105,8 +100,7 @@ class EventoController(
             )
         }
 
-        if (datos.prioridad !in prioridades ||
-            datos.ubicacionRef.isBlank() ||
+        if (datos.ubicacionRef.isBlank() ||
             datos.descripcion.isBlank() ||
             datos.autor.isBlank()
         ) {
@@ -116,7 +110,8 @@ class EventoController(
             )
         }
 
-        evento.prioridad = datos.prioridad
+        // La prioridad no la define el usuario: siempre depende de la categoría.
+        evento.prioridad = prioridadPredeterminada(evento.categoria)
         evento.ubicacionRef = datos.ubicacionRef.trim()
         evento.descripcion = datos.descripcion.trim()
 
@@ -188,6 +183,16 @@ class EventoController(
             "OBSERVACION",
             texto,
             accion.autor
+        )
+    }
+
+    private fun prioridadPredeterminada(categoria: String): String = when (categoria) {
+        "INCENDIO", "ROBO", "ACCIDENTE" -> "ALTA"
+        "SOSPECHOSO", "VANDALISMO" -> "MEDIA"
+        "OTRO" -> "BAJA"
+        else -> throw ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Categoria invalida"
         )
     }
 

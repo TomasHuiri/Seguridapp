@@ -23,7 +23,8 @@ data class ResumenUi(
     val total: Int = 0,
     val pendientes: Int = 0,
     val enProceso: Int = 0,
-    val cerrados: Int = 0
+    val cerrados: Int = 0,
+    val prioridadAlta: Int = 0
 )
 
 class EventosViewModel(
@@ -61,6 +62,9 @@ class EventosViewModel(
                 },
                 cerrados = lista.count {
                     it.estado == Estado.CERRADO.name
+                },
+                prioridadAlta = lista.count {
+                    it.prioridad == Prioridad.ALTA.name
                 }
             )
         }

@@ -59,7 +59,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.seguridapp.data.local.UsuarioEntity
 import com.example.seguridapp.data.model.Categoria
-import com.example.seguridapp.data.model.Prioridad
 import com.example.seguridapp.ui.components.BotonCarga
 import com.example.seguridapp.ui.components.CampoTexto
 import com.example.seguridapp.ui.components.DropdownCampo
@@ -82,7 +81,6 @@ fun CrearEventoScreen(
     onCreado: (Long) -> Unit
 ) {
     val s by vm.estado.collectAsState()
-    val prioridades = Prioridad.entries.filter { it != Prioridad.INDETERMINADO }
     val context = LocalContext.current
     val snack = remember { SnackbarHostState() }
     LaunchedEffect(s.errorGeneral) {
@@ -155,15 +153,28 @@ fun CrearEventoScreen(
                 error = s.errores.categoria,
                 placeholder = "Selecciona una categoría"
             )
-            DropdownCampo(
-                valor = s.prioridad?.etiqueta ?: "",
-                etiqueta = "Prioridad *",
-                icono = Icons.Filled.Flag,
-                opciones = prioridades.map { it.etiqueta },
-                onSeleccion = { vm.onPrioridad(prioridades[it]) },
-                error = s.errores.prioridad,
-                placeholder = "Selecciona una prioridad"
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Flag, contentDescription = null)
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("Prioridad asignada automáticamente", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            s.prioridad?.etiqueta ?: "Se asignará al seleccionar una categoría",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
             CampoTexto(
                 valor = s.ubicacionRef,
                 onCambio = vm::onUbicacionRef,

@@ -86,6 +86,7 @@ class EventosViewModelTest : StringSpec({
                 vm.resumen.value.pendientes shouldBe 1
                 vm.resumen.value.enProceso shouldBe 1
                 vm.resumen.value.cerrados shouldBe 1
+                vm.resumen.value.prioridadAlta shouldBe 1
                 vm.eventos.value.size shouldBe 3
                 vm.error.value shouldBe null
             } finally {

@@ -15,11 +15,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 data class EventoErrores(
     val categoria: String? = null,
-    val prioridad: String? = null,
     val ubicacion: String? = null,
     val descripcion: String? = null
 ) {
-    val hayErrores get() = listOf(categoria, prioridad, ubicacion, descripcion).any { it != null }
+    val hayErrores get() = listOf(categoria, ubicacion, descripcion).any { it != null }
 }
 
 data class EventoFormState(
@@ -41,11 +40,11 @@ class EventoFormViewModel(private val repo: EventoRepository) : ViewModel() {
     val estado = _estado.asStateFlow()
 
     fun onCategoria(c: Categoria) = _estado.update {
-        it.copy(categoria = c, errores = it.errores.copy(categoria = null))
-    }
-
-    fun onPrioridad(p: Prioridad) = _estado.update {
-        it.copy(prioridad = p, errores = it.errores.copy(prioridad = null))
+        it.copy(
+            categoria = c,
+            prioridad = c.prioridadPredeterminada(),
+            errores = it.errores.copy(categoria = null)
+        )
     }
 
     fun onUbicacionRef(v: String) = _estado.update {
@@ -73,7 +72,6 @@ class EventoFormViewModel(private val repo: EventoRepository) : ViewModel() {
         val s = _estado.value
         val errores = EventoErrores(
             categoria = Validators.seleccion(s.categoria, "una categoría"),
-            prioridad = Validators.seleccion(s.prioridad, "una prioridad"),
             ubicacion = Validators.ubicacion(s.ubicacionRef),
             descripcion = Validators.descripcion(s.descripcion)
         )
@@ -107,7 +105,7 @@ class EventoFormViewModel(private val repo: EventoRepository) : ViewModel() {
             try {
                 val id = repo.crear(
                     categoria = s.categoria!!,
-                    prioridad = s.prioridad!!,
+                    prioridad = s.categoria!!.prioridadPredeterminada(),
                     ubicacionRef = s.ubicacionRef,
                     latitud = s.latitud,
                     longitud = s.longitud,

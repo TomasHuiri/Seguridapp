@@ -8,6 +8,12 @@ enum class Categoria(val etiqueta: String) {
     VANDALISMO("Vandalismo"),
     OTRO("Otra situación");
 
+    fun prioridadPredeterminada(): Prioridad = when (this) {
+        INCENDIO, ROBO, ACCIDENTE -> Prioridad.ALTA
+        SOSPECHOSO, VANDALISMO -> Prioridad.MEDIA
+        OTRO -> Prioridad.BAJA
+    }
+
     companion object {
         fun desde(nombre: String): Categoria =
             entries.firstOrNull { it.name == nombre } ?: OTRO

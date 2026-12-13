@@ -121,6 +121,13 @@ fun DashboardScreen(
                 }
             }
             item {
+                ResumenCard(
+                    "Prioridad alta", resumen.prioridadAlta,
+                    Color(0xFFFCE4E4), Color(0xFFB42318),
+                    Modifier.fillMaxWidth()
+                )
+            }
+            item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("Eventos recientes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
